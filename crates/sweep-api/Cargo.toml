@@ -10,7 +10,7 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
-sweep-core = { version = "0.9.1", path = "../sweep-core" }
+sweep-core = { version = "0.10.0", path = "../sweep-core" }
 serde = { version = "1.0.230", features = ["derive"] }
 
 [lints]
