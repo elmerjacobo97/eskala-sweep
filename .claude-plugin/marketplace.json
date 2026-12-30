@@ -1,6 +1,6 @@
 {
-  "name": "cmac",
-  "description": "The cmac skill for Claude Code",
+  "name": "sweep",
+  "description": "The sweep skill for Claude Code",
   "owner": { "name": "Elmer Jacobo" },
-  "plugins": [{ "name": "cmac", "source": "./" }]
+  "plugins": [{ "name": "sweep", "source": "./" }]
 }

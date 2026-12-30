@@ -30,17 +30,17 @@ jobs:
       - name: Build
         run: |
           for target in aarch64-apple-darwin x86_64-apple-darwin; do
-            cargo build --release --locked -p cmac-cli --target "$target"
+            cargo build --release --locked -p sweep-cli --target "$target"
           done
 
       - name: Package
         run: |
           mkdir dist
           for target in aarch64-apple-darwin x86_64-apple-darwin; do
-            staging="cmac-$target"
+            staging="sweep-$target"
             mkdir "$staging"
-            cp "target/$target/release/cmac" README.md LICENSE "$staging/"
-            tar -czf "dist/cmac-$target.tar.gz" "$staging"
+            cp "target/$target/release/sweep" README.md LICENSE "$staging/"
+            tar -czf "dist/sweep-$target.tar.gz" "$staging"
           done
           cd dist && shasum -a 256 *.tar.gz > SHA256SUMS && cat SHA256SUMS
 
@@ -85,7 +85,7 @@ jobs:
 
       - name: Generate formula from release checksums
         if: steps.tap-token.outputs.available == 'true'
-        run: ./scripts/update-formula.sh "$GITHUB_REF_NAME" homebrew-tap/Formula/cmac.rb
+        run: ./scripts/update-formula.sh "$GITHUB_REF_NAME" homebrew-tap/Formula/sweep.rb
 
       - name: Commit and push formula
         if: steps.tap-token.outputs.available == 'true'
@@ -93,10 +93,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/cmac.rb
+          git add Formula/sweep.rb
           if git diff --cached --quiet; then
             echo "Homebrew formula is already up to date."
             exit 0
           fi
-          git commit -m "Update cmac formula to ${GITHUB_REF_NAME}"
+          git commit -m "Update sweep formula to ${GITHUB_REF_NAME}"
           git push origin HEAD:main

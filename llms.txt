@@ -1,25 +1,25 @@
-# cmac
+# sweep
 
-> A macOS disk cleaner and app uninstaller for the terminal, written in Rust. Every removal is planned first (dry run), applied only with `--apply`, and goes to the Trash unless `--permanent` is passed. Exception: `cmac tools` removes package-manager installs with their own uninstall command, which is not recoverable from the Trash, and neither is anything `cmac prune` has Docker, pnpm, Homebrew or `simctl` remove.
+> A macOS disk cleaner and app uninstaller for the terminal, written in Rust. Every removal is planned first (dry run), applied only with `--apply`, and goes to the Trash unless `--permanent` is passed. Exception: `sweep tools` removes package-manager installs with their own uninstall command, which is not recoverable from the Trash, and neither is anything `sweep prune` has Docker, pnpm, Homebrew or `simctl` remove.
 
-Rules for an agent that drives cmac on someone's Mac:
+Rules for an agent that drives sweep on someone's Mac:
 
 - Never remove anything without the user's approval of the specific items. A request to "clean my Mac" is a request to look and propose.
 - Pass `--json`. Never use `-i`: it is a full-screen picker for people.
 - Never use `--permanent` unless the user asks for permanent deletion.
-- Remove only through cmac, never with `rm` or `mv`.
-- To bring back what cmac trashed, use `cmac undo` (a dry run until `--apply`), after the user approves.
+- Remove only through sweep, never with `rm` or `mv`.
+- To bring back what sweep trashed, use `sweep undo` (a dry run until `--apply`), after the user approves.
 
-Install: `brew install elmerjacobo97/tap/cmac`, or `curl -fsSL https://raw.githubusercontent.com/elmerjacobo97/cmac/main/install.sh | bash`. Start with `cmac stats --json`.
+Install: `brew install elmerjacobo97/tap/sweep`, or `curl -fsSL https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/install.sh | bash`. Start with `sweep stats --json`.
 
 ## Using it
 
-- [Agent skill](https://raw.githubusercontent.com/elmerjacobo97/cmac/main/skills/cmac/SKILL.md): the safe workflow, command by command
-- [JSON reference](https://raw.githubusercontent.com/elmerjacobo97/cmac/main/skills/cmac/references/json.md): every field of the `--json` output
-- [README](https://raw.githubusercontent.com/elmerjacobo97/cmac/main/README.md): installation, commands and examples
-- [Security](https://raw.githubusercontent.com/elmerjacobo97/cmac/main/SECURITY.md): what protects the user's files, and how to report a problem
+- [Agent skill](https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/skills/sweep/SKILL.md): the safe workflow, command by command
+- [JSON reference](https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/skills/sweep/references/json.md): every field of the `--json` output
+- [README](https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/README.md): installation, commands and examples
+- [Security](https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/SECURITY.md): what protects the user's files, and how to report a problem
 
 ## Working on the code
 
-- [Architecture](https://raw.githubusercontent.com/elmerjacobo97/cmac/main/docs/architecture.md): crates, ports and design notes
-- [Releasing](https://raw.githubusercontent.com/elmerjacobo97/cmac/main/docs/releasing.md): how a version is published
+- [Architecture](https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/docs/architecture.md): crates, ports and design notes
+- [Releasing](https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/docs/releasing.md): how a version is published

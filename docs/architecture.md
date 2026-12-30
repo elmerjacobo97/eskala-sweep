@@ -1,29 +1,29 @@
-# cmac architecture
+# sweep architecture
 
 Cargo workspace using a hexagonal (ports & adapters) architecture.
 
 ```
-frontends (cmac-cli, future cmac-mcp / cmac-gui)
+frontends (sweep-cli, future sweep-mcp / sweep-gui)
       | use
       v
-cmac-core::app  (use cases: scan, stats, clean, apps, ...)  -->  cmac-core::domain (pure types)
+sweep-core::app  (use cases: scan, stats, clean, apps, ...)  -->  sweep-core::domain (pure types)
       | depend on
       v
-cmac-core::ports (traits: FileSystem, Trasher, AppInspector, ContentHasher, LaunchInspector, ProgressSink)
+sweep-core::ports (traits: FileSystem, Trasher, AppInspector, ContentHasher, LaunchInspector, ProgressSink)
       ^ implemented by
-cmac-infra-macos (std::fs, st_blocks, Trash, plist, ...)
+sweep-infra-macos (std::fs, st_blocks, Trash, plist, ...)
 
-cmac-api: serde DTOs + SCHEMA_VERSION (single JSON contract for CLI/MCP/GUI/skill)
+sweep-api: serde DTOs + SCHEMA_VERSION (single JSON contract for CLI/MCP/GUI/skill)
 ```
 
 Rules:
-- `cmac-core` does not depend on clap, indicatif, serde or infra.
+- `sweep-core` does not depend on clap, indicatif, serde or infra.
 - Use cases return data; progress goes out through `ProgressSink`.
 - Cleaning is two steps (plan -> apply) and `safety` lives in core, never in a frontend.
-- Use-case tests use `cmac_core::testing::FakeFileSystem` (no real disk).
+- Use-case tests use `sweep_core::testing::FakeFileSystem` (no real disk).
 
 ## Adding a frontend
-Create `crates/cmac-<x>`, depend on `cmac-core`, `cmac-infra-macos` and `cmac-api`, and call `cmac_core::app::*`.
+Create `crates/sweep-<x>`, depend on `sweep-core`, `sweep-infra-macos` and `sweep-api`, and call `sweep_core::app::*`.
 
 ## Phase 1 notes
 - Size = `st_blocks * 512` (real size on disk). Matches `du -sk`.
@@ -66,8 +66,8 @@ Create `crates/cmac-<x>`, depend on `cmac-core`, `cmac-infra-macos` and `cmac-ap
 - All three reuse `CleanPlan`/`CleanReport`, `guard::{check_live, dispose}` and the CLI `run_flow`.
 
 ## Phase 6 notes
-- The agent skill lives in `skills/cmac/` (`SKILL.md` + `references/json.md`) and is embedded in the binary with `include_str!` (`crates/cmac-cli/src/skill.rs`), so `cmac skill install|print` works for brew/curl installs. Install never overwrites a locally edited file without `--force`.
-- Distribution: `release.yml` builds both macOS targets on tags, `install.sh` downloads + verifies checksums, `scripts/update-formula.sh` renders the tap formula from `packaging/homebrew/cmac.rb.tmpl`. See `docs/releasing.md`.
+- The agent skill lives in `skills/sweep/` (`SKILL.md` + `references/json.md`) and is embedded in the binary with `include_str!` (`crates/sweep-cli/src/skill.rs`), so `sweep skill install|print` works for brew/curl installs. Install never overwrites a locally edited file without `--force`.
+- Distribution: `release.yml` builds both macOS targets on tags, `install.sh` downloads + verifies checksums, `scripts/update-formula.sh` renders the tap formula from `packaging/homebrew/sweep.rb.tmpl`. See `docs/releasing.md`.
 
 ## In-use protection (after reviewing Mole)
 - `AppInspector::open_files` (`lsof -nPw -Fcn -u <uid>`, ~0.25 s) returns each open file with its process name.
@@ -76,7 +76,7 @@ Create `crates/cmac-<x>`, depend on `cmac-core`, `cmac-infra-macos` and `cmac-ap
 
 ## History
 - Port `HistoryLog` (`append`, `read`); `app::record_history` turns a `CleanReport` into entries (done and failed, not skipped) and `app::history` groups them into runs.
-- `FileHistory` appends JSON lines to `~/Library/Application Support/cmac/history.jsonl` (not `~/Library/Logs`, which `clean` empties). Bad lines are counted, not fatal.
+- `FileHistory` appends JSON lines to `~/Library/Application Support/sweep/history.jsonl` (not `~/Library/Logs`, which `clean` empties). Bad lines are counted, not fatal.
 - The CLI records in `run_flow`; a new frontend must call `record_history` after its apply. A failed write is a warning. A run killed mid-apply is not recorded.
 
 ## Undo
@@ -112,7 +112,7 @@ Create `crates/cmac-<x>`, depend on `cmac-core`, `cmac-infra-macos` and `cmac-ap
 - `volumes_of` (infra, `df -kP`) measures the volumes holding the plan's items before and after apply; the CLI prints it and `--json` adds `volumes`. No port: core has no logic that depends on it.
 
 ## Interactive picker
-- `cmac-cli/src/picker/` (ratatui) only returns which rows were ticked. `-i` narrows the plan to them (`commands/pick.rs`; `uninstall_pick.rs` for apps) and goes through the same confirmation and `apply_*` as `--apply`. `Selection.every_risk` lets `clean -i` offer `review` categories.
+- `sweep-cli/src/picker/` (ratatui) only returns which rows were ticked. `-i` narrows the plan to them (`commands/pick.rs`; `uninstall_pick.rs` for apps) and goes through the same confirmation and `apply_*` as `--apply`. `Selection.every_risk` lets `clean -i` offer `review` categories.
 - `uninstall_blocks` (core) tells a frontend up front which apps cannot be uninstalled; plan and apply still enforce it.
 
 ## Shared stores
@@ -125,7 +125,7 @@ Without `-v` the CLI folds everything skipped as in use into one paragraph. `in_
 
 ## Command-line tools
 
-`list_tools` asks each manager through the `PackageInspector` port (`cmac-infra-macos/src/packages/`, one parser per manager) and adds the tools of `rules/tools.rs` that have their own installer. A manager that fails is reported under `skipped`; one that is not installed is silent. `npm` is also asked about other known prefixes. An own installer takes every link in `~/.local/bin` that points into it. Sizes come from `scan`, and a program installed inside its data folder is counted once.
+`list_tools` asks each manager through the `PackageInspector` port (`sweep-infra-macos/src/packages/`, one parser per manager) and adds the tools of `rules/tools.rs` that have their own installer. A manager that fails is reported under `skipped`; one that is not installed is silent. `npm` is also asked about other known prefixes. An own installer takes every link in `~/.local/bin` that points into it. Sizes come from `scan`, and a program installed inside its data folder is counted once.
 
 An npm package may be installed under several prefixes. `copies.rs` takes the commands each copy put in `<prefix>/bin` and marks the copy that wins on the `PATH` the frontend passed in (`runs`); when none is found, nothing is claimed.
 
@@ -133,7 +133,7 @@ Removing: `plan_tool` refuses blocked tools (`tool_blocks`: needed by another, b
 
 ## Status
 
-`status` reads the machine through the `SystemInspector` port (`cmac-infra-macos/src/system.rs`: `sysctl`, `memory_pressure`, `ps`, `pmset`, `df`, Foundation volume capacity) and reuses `stats` for what can be freed. Disk free blocks from `df` and macOS available capacity (which may include purgeable space) are reported separately. Anything unreadable is `None`. It changes nothing, and there is deliberately no memory "cleaning".
+`status` reads the machine through the `SystemInspector` port (`sweep-infra-macos/src/system.rs`: `sysctl`, `memory_pressure`, `ps`, `pmset`, `df`, Foundation volume capacity) and reuses `stats` for what can be freed. Disk free blocks from `df` and macOS available capacity (which may include purgeable space) are reported separately. Anything unreadable is `None`. It changes nothing, and there is deliberately no memory "cleaning".
 
 ## Prune
 
@@ -141,12 +141,12 @@ Removing: `plan_tool` refuses blocked tools (`tool_blocks`: needed by another, b
 
 ## Configuration, `ignore` CLI, universal `--older-than-days`, and `doctor`
 
-- `app/config.rs` parses `~/.config/cmac/config.toml` (`projects`, `min_size`, `older_than_days`, `exclude_categories`) fail-closed in `cmac-core` with zero extra dependencies. Excluded categories stay in `stats_matching`'s `all_targets` skip set so nested directories never bleed into parent rules (`user-caches`), and explicit `-c <id>` in `clean` overrides `exclude_categories`.
-- `app/ignore.rs` exposes `IgnoreEntry`, `matching_entry`, `add_ignore_entry` and `remove_ignore_entry` (comment-preserving, fail-closed on broken files), backed by atomic `write_ignore_file` in `cmac-infra-macos` for `cmac ignore list|add|remove|check` and the TUI `i` shortcut.
+- `app/config.rs` parses `~/.config/sweep/config.toml` (`projects`, `min_size`, `older_than_days`, `exclude_categories`) fail-closed in `sweep-core` with zero extra dependencies. Excluded categories stay in `stats_matching`'s `all_targets` skip set so nested directories never bleed into parent rules (`user-caches`), and explicit `-c <id>` in `clean` overrides `exclude_categories`.
+- `app/ignore.rs` exposes `IgnoreEntry`, `matching_entry`, `add_ignore_entry` and `remove_ignore_entry` (comment-preserving, fail-closed on broken files), backed by atomic `write_ignore_file` in `sweep-infra-macos` for `sweep ignore list|add|remove|check` and the TUI `i` shortcut.
 - `app/clean/plan.rs` applies `Selection.older_than_days.or(rule.old_after_days)` uniformly across catalog rules in parallel via Rayon (`newest_mtime < cutoff`, fail-safe when unknown).
 - `app/doctor.rs` probes TCC/Full Disk Access folders (`~/.Trash`, Safari, Mail, iOS backups, `/Library/LaunchDaemons`) via `FileSystem`, validates `ignore`, `config.toml` and `history.jsonl`, and summarizes macOS/optional CLI tools.
 
 ## Unified Picker/Browser and Dashboard TUI
 
 - `Node.modified` propagates newest child timestamps so `Browser` (`scan -i`) supports sorting by size, name or oldest (`s` / `o`) alongside `/` search, `f` Finder reveal and `i` ignore (`picker/actions.rs`: `RowActions`), matching `Picker`.
-- `cmac` (in a TTY) / `cmac ui` mounts `tui/` (`Dashboard`), a 6-tab Ratatui workspace (`Status`, `Clean`, `Scan`, `Apps`, `Tools`, `Undo`) backed by lazy background worker threads (`mpsc` + `AtomicU64` progress), in-TUI confirmation modals (yes/no and typed `"uninstall"` for package-manager tools), `Guarded` trashers, and `record_history`.
+- `sweep` (in a TTY) / `sweep ui` mounts `tui/` (`Dashboard`), a 6-tab Ratatui workspace (`Status`, `Clean`, `Scan`, `Apps`, `Tools`, `Undo`) backed by lazy background worker threads (`mpsc` + `AtomicU64` progress), in-TUI confirmation modals (yes/no and typed `"uninstall"` for package-manager tools), `Guarded` trashers, and `record_history`.

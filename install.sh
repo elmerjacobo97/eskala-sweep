@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Install cmac from the latest GitHub release.
+# Install sweep from the latest GitHub release.
 #
-#   curl -fsSL https://raw.githubusercontent.com/elmerjacobo97/cmac/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/elmerjacobo97/eskala-sweep/main/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --version v0.1.1 --prefix "$HOME/.local/bin" --with-skill
 #
 # Downloads a prebuilt binary, verifies its SHA-256 checksum and copies it to a bin
 # folder. It never uses sudo on its own.
 set -euo pipefail
 
-REPO="elmerjacobo97/cmac"
+REPO="elmerjacobo97/eskala-sweep"
 VERSION="latest"
 PREFIX=""
 WITH_SKILL=0
@@ -18,12 +18,12 @@ die() { printf '  error: %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'USAGE'
-Install cmac.
+Install sweep.
 
 Options:
   --version vX.Y.Z   Install a specific release (default: latest)
   --prefix DIR       Install into DIR (default: /usr/local/bin if writable, else ~/.local/bin)
-  --with-skill       Also install the AI agent skill (~/.claude/skills/cmac)
+  --with-skill       Also install the AI agent skill (~/.claude/skills/sweep)
   -h, --help         Show this help
 USAGE
 }
@@ -38,7 +38,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ "$(uname -s)" = "Darwin" ] || die "cmac only runs on macOS"
+[ "$(uname -s)" = "Darwin" ] || die "sweep only runs on macOS"
 [ "$(id -u)" -ne 0 ] || die "do not run this installer as root; it installs for your user"
 command -v curl >/dev/null || die "curl is required"
 command -v shasum >/dev/null || die "shasum is required"
@@ -53,8 +53,8 @@ if [ -z "$PREFIX" ]; then
   if [ -d /usr/local/bin ] && [ -w /usr/local/bin ]; then PREFIX="/usr/local/bin"; else PREFIX="$HOME/.local/bin"; fi
 fi
 
-if command -v brew >/dev/null && brew list --formula cmac >/dev/null 2>&1; then
-  say "note: cmac is also installed with Homebrew; update that one with \`brew upgrade cmac\`."
+if command -v brew >/dev/null && brew list --formula sweep >/dev/null 2>&1; then
+  say "note: sweep is also installed with Homebrew; update that one with \`brew upgrade sweep\`."
 fi
 
 if [ "$VERSION" = "latest" ]; then
@@ -66,7 +66,7 @@ fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-ASSET="cmac-$TARGET.tar.gz"
+ASSET="sweep-$TARGET.tar.gz"
 
 say "Downloading $ASSET ($VERSION)"
 curl -fsSL --retry 3 -o "$TMP/$ASSET" "$BASE/$ASSET" || die "download failed: $BASE/$ASSET"
@@ -77,8 +77,8 @@ say "Verifying checksum"
 
 tar -xzf "$TMP/$ASSET" -C "$TMP"
 mkdir -p "$PREFIX"
-install -m 0755 "$TMP/cmac-$TARGET/cmac" "$PREFIX/cmac"
-say "Installed $("$PREFIX/cmac" --version) to $PREFIX/cmac"
+install -m 0755 "$TMP/sweep-$TARGET/sweep" "$PREFIX/sweep"
+say "Installed $("$PREFIX/sweep" --version) to $PREFIX/sweep"
 
 case ":$PATH:" in
   *":$PREFIX:"*) ;;
@@ -86,7 +86,7 @@ case ":$PATH:" in
 esac
 
 if [ "$WITH_SKILL" -eq 1 ]; then
-  "$PREFIX/cmac" skill install
+  "$PREFIX/sweep" skill install
 fi
 
-say "Try:  cmac stats"
+say "Try:  sweep stats"

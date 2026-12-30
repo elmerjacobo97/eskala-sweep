@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI coding agents working in `cmac` (`clean-my-mac`). See [CLAUDE.md](CLAUDE.md) for full architecture details and [docs/releasing.md](docs/releasing.md) for release notes.
+Guidance for AI coding agents working in `sweep` (`clean-my-mac`). See [CLAUDE.md](CLAUDE.md) for full architecture details and [docs/releasing.md](docs/releasing.md) for release notes.
 
 ## Build & Verification
 
@@ -20,9 +20,9 @@ Do **not** skip any of these steps when cutting a release:
 
 1. **Bump every version reference** (all must match):
    - `[workspace.package].version` in `Cargo.toml`
-   - `cmac-core` version in `crates/cmac-api/Cargo.toml`
-   - `cmac-api`, `cmac-core`, and `cmac-infra-macos` versions in `crates/cmac-cli/Cargo.toml`
-   - `cmac-core` version in `crates/cmac-infra-macos/Cargo.toml`
+   - `sweep-core` version in `crates/sweep-api/Cargo.toml`
+   - `sweep-api`, `sweep-core`, and `sweep-infra-macos` versions in `crates/sweep-cli/Cargo.toml`
+   - `sweep-core` version in `crates/sweep-infra-macos/Cargo.toml`
 2. **Regenerate lockfile & test**:
    - Run `cargo build` so `Cargo.lock` updates to the new version.
    - Run `cargo test --workspace --locked` and confirm all tests pass.
@@ -35,11 +35,11 @@ Do **not** skip any of these steps when cutting a release:
    - `update-homebrew-tap` requires the `HOMEBREW_TAP_TOKEN` repository secret (with write access to `elmerjacobo97/homebrew-tap`) and fails if it is missing or expired.
    - `Publish` is idempotent (`gh release upload --clobber` if the release already exists).
 5. **Local smoke check**:
-   - Run `brew update && brew upgrade elmerjacobo97/tap/cmac && cmac --version` and confirm it prints `X.Y.Z`.
+   - Run `brew update && brew upgrade elmerjacobo97/tap/sweep && sweep --version` and confirm it prints `X.Y.Z`.
 
 ## Architecture & Safety Rules (Quick Reference)
 
-- **Hexagonal boundaries**: `cmac-core` has all business logic and must not depend on `clap`, `indicatif`, `serde`, or `cmac-infra-macos`.
-- **Plan, then apply**: Removing commands expose `plan_*` (read-only) and `apply_*` (re-plans, validates live disk state, respects `~/.config/cmac/ignore`, moves to Trash by default).
-- **JSON contract**: Changing DTOs in `cmac-api` requires updating `skills/cmac/references/json.md`.
+- **Hexagonal boundaries**: `sweep-core` has all business logic and must not depend on `clap`, `indicatif`, `serde`, or `sweep-infra-macos`.
+- **Plan, then apply**: Removing commands expose `plan_*` (read-only) and `apply_*` (re-plans, validates live disk state, respects `~/.config/sweep/ignore`, moves to Trash by default).
+- **JSON contract**: Changing DTOs in `sweep-api` requires updating `skills/sweep/references/json.md`.
 - **Git workflow**: `direct` on GitHub against `main`. Commit only when asked.

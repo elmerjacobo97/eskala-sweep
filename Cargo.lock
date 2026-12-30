@@ -257,53 +257,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
-name = "cmac-api"
-version = "0.9.1"
-dependencies = [
- "cmac-core",
- "serde",
-]
-
-[[package]]
-name = "cmac-cli"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "clap",
- "clap_complete",
- "cmac-api",
- "cmac-core",
- "cmac-infra-macos",
- "comfy-table",
- "indicatif",
- "ratatui",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "cmac-core"
-version = "0.9.1"
-dependencies = [
- "rayon",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "cmac-infra-macos"
-version = "0.9.1"
-dependencies = [
- "blake3",
- "cmac-core",
- "objc2",
- "objc2-foundation",
- "plist",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
 name = "colorchoice"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1672,6 +1625,53 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "sweep-api"
+version = "0.9.1"
+dependencies = [
+ "serde",
+ "sweep-core",
+]
+
+[[package]]
+name = "sweep-cli"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "clap",
+ "clap_complete",
+ "comfy-table",
+ "indicatif",
+ "ratatui",
+ "serde_json",
+ "sweep-api",
+ "sweep-core",
+ "sweep-infra-macos",
+ "tempfile",
+]
+
+[[package]]
+name = "sweep-core"
+version = "0.9.1"
+dependencies = [
+ "rayon",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "sweep-infra-macos"
+version = "0.9.1"
+dependencies = [
+ "blake3",
+ "objc2",
+ "objc2-foundation",
+ "plist",
+ "serde_json",
+ "sweep-core",
+ "tempfile",
 ]
 
 [[package]]

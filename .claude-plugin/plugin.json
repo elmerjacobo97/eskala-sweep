@@ -1,9 +1,9 @@
 {
-  "name": "cmac",
-  "description": "Find what is using disk space on a Mac and free it safely with the cmac CLI, always with your approval",
+  "name": "sweep",
+  "description": "Find what is using disk space on a Mac and free it safely with the sweep CLI, always with your approval",
   "author": { "name": "Elmer Jacobo" },
-  "homepage": "https://github.com/elmerjacobo97/cmac",
-  "repository": "https://github.com/elmerjacobo97/cmac",
+  "homepage": "https://github.com/elmerjacobo97/eskala-sweep",
+  "repository": "https://github.com/elmerjacobo97/eskala-sweep",
   "license": "MIT",
   "keywords": ["macos", "disk-space", "cleanup", "uninstaller"]
 }

@@ -74,7 +74,7 @@ tmp/
 temp/
 
 # ---- Future frontends ----
-# Tauri / GUI (cmac-gui)
+# Tauri / GUI (sweep-gui)
 **/src-tauri/target/
 **/src-tauri/gen/
 # Node tooling if a web/GUI frontend is added
